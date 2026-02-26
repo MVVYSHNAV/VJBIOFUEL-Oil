@@ -1,8 +1,9 @@
-import { useRef, useMemo } from 'react';
+import { useRef, useMemo, useEffect } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
+import { useTheme } from './ThemeProvider';
 
-function OilFlowMesh() {
+function OilFlowMesh({ isDark }: { isDark: boolean }) {
   const meshRef = useRef<THREE.Mesh>(null);
   const materialRef = useRef<THREE.ShaderMaterial>(null);
 
@@ -16,12 +17,26 @@ function OilFlowMesh() {
     []
   );
 
+  // Update colors on theme change
+  useEffect(() => {
+    if (materialRef.current) {
+      if (isDark) {
+        materialRef.current.uniforms.uColor1.value.set('#1a1a0a');
+        materialRef.current.uniforms.uColor2.value.set('#C8963E');
+        materialRef.current.uniforms.uColor3.value.set('#2a1a08');
+      } else {
+        materialRef.current.uniforms.uColor1.value.set('#e8dcc8');
+        materialRef.current.uniforms.uColor2.value.set('#8B6914');
+        materialRef.current.uniforms.uColor3.value.set('#d4c4a0');
+      }
+    }
+  }, [isDark]);
+
   const vertexShader = `
     varying vec2 vUv;
     varying float vElevation;
     uniform float uTime;
     
-    // Simplex noise
     vec3 mod289(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
     vec4 mod289(vec4 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
     vec4 permute(vec4 x) { return mod289(((x*34.0)+1.0)*x); }
@@ -122,7 +137,7 @@ function OilFlowMesh() {
   );
 }
 
-function FloatingParticles() {
+function FloatingParticles({ isDark }: { isDark: boolean }) {
   const particlesRef = useRef<THREE.Points>(null);
   
   const { positions, count } = useMemo(() => {
@@ -154,9 +169,9 @@ function FloatingParticles() {
       </bufferGeometry>
       <pointsMaterial
         size={0.02}
-        color="#C8963E"
+        color={isDark ? '#C8963E' : '#8B6914'}
         transparent
-        opacity={0.4}
+        opacity={isDark ? 0.4 : 0.25}
         sizeAttenuation
         depthWrite={false}
       />
@@ -165,17 +180,20 @@ function FloatingParticles() {
 }
 
 export default function OilCanvas() {
+  const { theme } = useTheme();
+  const isDark = theme === 'dark';
+
   return (
-    <div className="fixed inset-0 z-0">
+    <div className="fixed inset-0 z-0 transition-opacity duration-700">
       <Canvas
         camera={{ position: [0, 0, 5], fov: 60 }}
         gl={{ antialias: true, alpha: true }}
         dpr={[1, 1.5]}
       >
-        <ambientLight intensity={0.2} />
-        <directionalLight position={[5, 5, 5]} intensity={0.3} color="#C8963E" />
-        <OilFlowMesh />
-        <FloatingParticles />
+        <ambientLight intensity={isDark ? 0.2 : 0.4} />
+        <directionalLight position={[5, 5, 5]} intensity={isDark ? 0.3 : 0.5} color={isDark ? '#C8963E' : '#8B6914'} />
+        <OilFlowMesh isDark={isDark} />
+        <FloatingParticles isDark={isDark} />
       </Canvas>
     </div>
   );

@@ -1,7 +1,10 @@
 import { useState, useEffect } from 'react';
+import { Sun, Moon } from 'lucide-react';
+import { useTheme } from './ThemeProvider';
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
+  const { theme, toggleTheme } = useTheme();
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 50);
@@ -32,12 +35,24 @@ export default function Navbar() {
           ))}
         </div>
 
-        <a
-          href="#contact"
-          className="hidden md:inline-flex px-6 py-2.5 rounded-sm bg-primary text-primary-foreground body-sm uppercase tracking-widest hover:bg-gold-light transition-colors duration-300"
-        >
-          Partner With Us
-        </a>
+        <div className="flex items-center gap-4">
+          {/* Theme Toggle */}
+          <button
+            onClick={toggleTheme}
+            className="relative w-10 h-10 rounded-sm flex items-center justify-center border border-border text-muted-foreground hover:text-primary hover:border-primary transition-all duration-300"
+            aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
+          >
+            <Sun className={`w-4 h-4 absolute transition-all duration-500 ${theme === 'light' ? 'opacity-100 rotate-0' : 'opacity-0 rotate-90'}`} />
+            <Moon className={`w-4 h-4 absolute transition-all duration-500 ${theme === 'dark' ? 'opacity-100 rotate-0' : 'opacity-0 -rotate-90'}`} />
+          </button>
+
+          <a
+            href="#contact"
+            className="hidden md:inline-flex px-6 py-2.5 rounded-sm bg-primary text-primary-foreground body-sm uppercase tracking-widest hover:bg-gold-light transition-colors duration-300"
+          >
+            Partner With Us
+          </a>
+        </div>
       </div>
     </nav>
   );

@@ -53,7 +53,7 @@ export default function ImpactSection() {
               className="relative"
             >
               <div className="line-gold w-12 mb-8" />
-              <div className="font-display text-5xl md:text-6xl font-light text-foreground mb-1 tracking-tight">
+              <div className="font-display text-5xl md:text-6xl font-medium text-foreground mb-1 tracking-tight">
                 {stat.value}
               </div>
               {stat.unit && (

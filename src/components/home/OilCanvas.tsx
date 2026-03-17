@@ -1,7 +1,7 @@
 import { useRef, useMemo, useEffect } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { useTheme } from './ThemeProvider';
+import { useTheme } from '../layout/ThemeProvider';
 
 function OilFlowMesh({ isDark }: { isDark: boolean }) {
   const meshRef = useRef<THREE.Mesh>(null);
@@ -21,13 +21,13 @@ function OilFlowMesh({ isDark }: { isDark: boolean }) {
   useEffect(() => {
     if (materialRef.current) {
       if (isDark) {
-        materialRef.current.uniforms.uColor1.value.set('#1a1a0a');
-        materialRef.current.uniforms.uColor2.value.set('#C8963E');
-        materialRef.current.uniforms.uColor3.value.set('#2a1a08');
-      } else {
-        materialRef.current.uniforms.uColor1.value.set('#e8dcc8');
+        materialRef.current.uniforms.uColor1.value.set('#0a0a05');
         materialRef.current.uniforms.uColor2.value.set('#8B6914');
-        materialRef.current.uniforms.uColor3.value.set('#d4c4a0');
+        materialRef.current.uniforms.uColor3.value.set('#1a0f05');
+      } else {
+        materialRef.current.uniforms.uColor1.value.set('#d8ccb8');
+        materialRef.current.uniforms.uColor2.value.set('#6B5110');
+        materialRef.current.uniforms.uColor3.value.set('#c4b490');
       }
     }
   }, [isDark]);
@@ -110,7 +110,7 @@ function OilFlowMesh({ isDark }: { isDark: boolean }) {
       float mixStrength = (vElevation + 1.0) * 0.5;
       vec3 color = mix(uColor1, uColor3, mixStrength);
       color = mix(color, uColor2, smoothstep(0.4, 0.8, mixStrength));
-      float alpha = smoothstep(-0.2, 0.5, mixStrength) * 0.6;
+      float alpha = smoothstep(-0.2, 0.5, mixStrength) * 0.45;
       gl_FragColor = vec4(color, alpha);
     }
   `;
@@ -184,17 +184,23 @@ export default function OilCanvas() {
   const isDark = theme === 'dark';
 
   return (
-    <div className="fixed inset-0 z-0 transition-opacity duration-700">
+    <div className="fixed inset-0 z-0 transition-opacity duration-700 pointer-events-none">
+      {/* Background fill to ensure no flickering during theme switch */}
+      <div className="absolute inset-0 bg-background" />
+      
       <Canvas
         camera={{ position: [0, 0, 5], fov: 60 }}
         gl={{ antialias: true, alpha: true }}
         dpr={[1, 1.5]}
       >
-        <ambientLight intensity={isDark ? 0.2 : 0.4} />
-        <directionalLight position={[5, 5, 5]} intensity={isDark ? 0.3 : 0.5} color={isDark ? '#C8963E' : '#8B6914'} />
+        <ambientLight intensity={isDark ? 0.15 : 0.3} />
+        <directionalLight position={[5, 5, 5]} intensity={isDark ? 0.2 : 0.4} color={isDark ? '#C8963E' : '#8B6914'} />
         <OilFlowMesh isDark={isDark} />
         <FloatingParticles isDark={isDark} />
       </Canvas>
+
+      {/* Global legibility overlay */}
+      <div className={`absolute inset-0 z-10 ${isDark ? 'bg-black/40' : 'bg-white/10'}`} />
     </div>
   );
 }

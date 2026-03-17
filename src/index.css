@@ -240,25 +240,25 @@
 
   .heading-xl {
     font-family: 'Space Grotesk', sans-serif;
-    @apply text-5xl md:text-7xl lg:text-8xl font-light tracking-tight leading-none;
+    @apply text-5xl md:text-7xl lg:text-8xl font-medium tracking-tight leading-none;
   }
 
   .heading-lg {
     font-family: 'Space Grotesk', sans-serif;
-    @apply text-3xl md:text-5xl lg:text-6xl font-light tracking-tight leading-tight;
+    @apply text-3xl md:text-5xl lg:text-6xl font-normal tracking-tight leading-tight;
   }
 
   .heading-md {
     font-family: 'Space Grotesk', sans-serif;
-    @apply text-2xl md:text-3xl font-light tracking-tight;
+    @apply text-2xl md:text-3xl font-medium tracking-tight;
   }
 
   .body-lg {
-    @apply text-lg md:text-xl font-light leading-relaxed;
+    @apply text-lg md:text-xl font-normal leading-relaxed;
   }
 
   .body-sm {
-    @apply text-sm font-light leading-relaxed tracking-wide;
+    @apply text-sm font-medium leading-relaxed tracking-wide;
   }
 }
 
